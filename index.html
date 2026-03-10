@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyShare - Smart Notes Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .floating-shapes {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            left: 10%;
+            top: 20%;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            right: 10%;
+            top: 40%;
+            animation-delay: 2s;
+        }
+
+        .shape:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            left: 50%;
+            bottom: 30%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 20px 80px rgba(0,0,0,0.2);
+            max-width: 1000px;
+            margin: 0 auto;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: moveGrid 20s linear infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes moveGrid {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(30px, 30px); }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header .emoji {
+            font-size: 3em;
+            margin-bottom: 10px;
+            display: inline-block;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-size: 1.1em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: linear-gradient(to right, #f8f9ff, #fff);
+            border-bottom: 2px solid #eee;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 3px solid #ddd;
+            position: relative;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: none;
+            background: none;
+            font-size: 16px;
+            position: relative;
+        }
+
+        .tab:hover {
+            background: #e8e8e8;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+        }
+
+        .upload-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f162ba, #ed45ae);
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            height: 140px;
+            position: relative;
+            margin: 20px auto;
+            max-width: 300px;
+            cursor: pointer;
+            transition: all 0.4s;
+        }
+
+        .upload-area:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .folder {
+            position: relative;
+            animation: float 2.5s infinite ease-in-out;
+            transition: transform 350ms ease;
+            margin-bottom: 15px;
+        }
+
+        .folder:hover {
+            transform: scale(1.05);
+        }
+
+        .folder .front-side,
+        .folder .back-side {
+            position: absolute;
+            transition: transform 350ms;
+            transform-origin: bottom center;
+        }
+
+        .folder .back-side::before,
+        .folder .back-side::after {
+            content: "";
+            display: block;
+            background-color: white;
+            opacity: 0.5;
+            z-index: 0;
+            width: 80px;
+            height: 55px;
+            position: absolute;
+            transform-origin: bottom center;
+            border-radius: 10px;
+            transition: transform 350ms;
+            z-index: 0;
+        }
+
+        .upload-area:hover .back-side::before {
+            transform: rotateX(-5deg) skewX(5deg);
+        }
+
+        .upload-area:hover .back-side::after {
+            transform: rotateX(-15deg) skewX(12deg);
+        }
+
+        .folder .front-side {
+            z-index: 1;
+        }
+
+        .upload-area:hover .front-side {
+            transform: rotateX(-40deg) skewX(15deg);
+        }
+
+        .folder .tip {
+            background: linear-gradient(135deg, #ff9a56, #ff6f56);
+            width: 55px;
+            height: 15px;
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: absolute;
+            top: -8px;
+            z-index: 2;
+        }
+
+        .folder .cover {
+            background: linear-gradient(135deg, #ffe563, #ffc663);
+            width: 80px;
+            height: 55px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+        }
+
+        .upload-text {
+            font-size: 1em;
+            color: #ffffff;
+            text-align: center;
+            font-weight: 600;
+            z-index: 10;
+            position: relative;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .form-group {
+            margin: 20px 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: #333;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .preview-item {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .preview-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+
+        .preview-item .remove {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(255, 71, 87, 0.4);
+        }
+
+        .preview-item .remove:hover {
+            background: #ff3838;
+            transform: rotate(90deg) scale(1.1);
+        }
+
+        .notes-grid {
+            display: grid;
+            gap: 25px;
+            margin: 20px 0;
+        }
+
+        .note-card {
+            border: 2px solid #f0f0f0;
+            border-radius: 16px;
+            padding: 25px;
+            transition: all 0.4s;
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .note-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: scaleY(0);
+            transition: transform 0.3s;
+        }
+
+        .note-card:hover::before {
+            transform: scaleY(1);
+        }
+
+        .note-card:hover {
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.15);
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .note-card h3 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 1.4em;
+            font-weight: 700;
+        }
+
+        .note-card .meta {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #f8f9ff;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .note-images {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .note-images img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .note-images img:hover {
+            transform: scale(1.05) rotate(2deg);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar select {
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            flex: 1;
+            min-width: 180px;
+            font-size: 15px;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        .filter-bar select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .alert {
+            padding: 18px 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            font-weight: 600;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert.success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert.error {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #888;
+        }
+
+        .empty-state .emoji {
+            font-size: 5em;
+            margin-bottom: 20px;
+            opacity: 0.5;
+            display: block;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            color: white;
+            font-size: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            transform: rotate(90deg);
+            color: #667eea;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-left: 10px;
+        }
+
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .login-overlay.active {
+            display: flex;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .login-box h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 15px;
+            margin: 15px 0;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .login-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .login-box .btn {
+            margin-top: 10px;
+        }
+
+        .locked-message {
+            text-align: center;
+            padding: 60px 20px;
+            color: #888;
+        }
+
+        .locked-message svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="emoji">📚</div>
+                <h1>StudyShare</h1>
+                <p>Share class notes instantly - No PDF conversion, No WhatsApp hassle!</p>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <span class="stat-number" id="totalNotes">0</span>
+                <span class="stat-label">Total Notes</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" id="totalImages">0</span>
+                <span class="stat-label">Images Uploaded</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" id="todayUploads">0</span>
+                <span class="stat-label">Today's Uploads</span>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('teacher')">👨‍🏫 Teacher Panel</button>
+            <button class="tab" onclick="switchTab('student')">👨‍🎓 Student Portal</button>
+        </div>
+
+        <div class="content">
+            <!-- Teacher Section -->
+            <div id="teacher" class="section active">
+                <div id="teacherContent" style="display: none;">
+                    <h2>📤 Upload Class Notes</h2>
+                
+                    <div id="teacherAlert"></div>
+
+                <div class="form-group">
+                    <label>🎓 Select Class</label>
+                    <select id="classSelect">
+                        <option value="">Choose a class...</option>
+                        <option value="Class 1">Class 1</option>
+                        <option value="Class 2">Class 2</option>
+                        <option value="Class 3">Class 3</option>
+                        <option value="Class 4">Class 4</option>
+                        <option value="Class 5">Class 5</option>
+                        <option value="Class 6">Class 6</option>
+                        <option value="Class 7">Class 7</option>
+                        <option value="Class 8">Class 8</option>
+                        <option value="Class 9">Class 9</option>
+                        <option value="Class 10">Class 10</option>
+                        <option value="Class 11">Class 11</option>
+                        <option value="Class 12">Class 12</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>📖 Select Subject</label>
+                    <select id="subjectSelect">
+                        <option value="">Choose a subject...</option>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Science">Science</option>
+                        <option value="English">English</option>
+                        <option value="Hindi">Hindi</option>
+                        <option value="Social Studies">Social Studies</option>
+                        <option value="Physics">Physics</option>
+                        <option value="Chemistry">Chemistry</option>
+                        <option value="Biology">Biology</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Economics">Economics</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>✏️ Topic Name (Optional)</label>
+                    <input type="text" id="topicInput" placeholder="e.g., Quadratic Equations, Photosynthesis, Grammar Rules">
+                </div>
+
+                <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                    <div class="folder">
+                        <div class="front-side">
+                            <div class="tip"></div>
+                            <div class="cover"></div>
+                        </div>
+                        <div class="back-side cover"></div>
+                    </div>
+                    <div class="upload-text">Click to Upload Photos</div>
+                    <input type="file" id="fileInput" accept="image/*" multiple>
+                </div>
+
+                <div id="previewArea" class="preview-grid"></div>
+
+                <button class="btn" onclick="uploadNotes()">
+                    <span style="position: relative; z-index: 1;">🚀 Upload Notes</span>
+                </button>
+
+                <button class="btn" style="margin-top: 15px; background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);" onclick="clearAllData()">
+                    <span style="position: relative; z-index: 1;">🗑️ Clear All Data</span>
+                </button>
+
+                <button class="btn" style="margin-top: 15px; background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);" onclick="logout()">
+                    <span style="position: relative; z-index: 1;">🚪 Logout</span>
+                </button>
+                </div>
+
+                <div id="teacherLocked" class="locked-message">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    <h3>🔒 Teacher Portal Locked</h3>
+                    <p>Please login to access teacher features</p>
+                    <button class="btn" style="margin-top: 20px; max-width: 300px; margin-left: auto; margin-right: auto;" onclick="showLogin()">
+                        <span style="position: relative; z-index: 1;">🔑 Login as Teacher</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Student Section -->
+            <div id="student" class="section">
+                <h2>📥 Browse & Download Notes</h2>
+
+                <div class="filter-bar">
+                    <select id="filterClass" onchange="filterNotes()">
+                        <option value="">🎓 All Classes</option>
+                        <option value="Class 1">Class 1</option>
+                        <option value="Class 2">Class 2</option>
+                        <option value="Class 3">Class 3</option>
+                        <option value="Class 4">Class 4</option>
+                        <option value="Class 5">Class 5</option>
+                        <option value="Class 6">Class 6</option>
+                        <option value="Class 7">Class 7</option>
+                        <option value="Class 8">Class 8</option>
+                        <option value="Class 9">Class 9</option>
+                        <option value="Class 10">Class 10</option>
+                        <option value="Class 11">Class 11</option>
+                        <option value="Class 12">Class 12</option>
+                    </select>
+
+                    <select id="filterSubject" onchange="filterNotes()">
+                        <option value="">📖 All Subjects</option>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Science">Science</option>
+                        <option value="English">English</option>
+                        <option value="Hindi">Hindi</option>
+                        <option value="Social Studies">Social Studies</option>
+                        <option value="Physics">Physics</option>
+                        <option value="Chemistry">Chemistry</option>
+                        <option value="Biology">Biology</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Economics">Economics</option>
+                    </select>
+                </div>
+
+                <div id="notesArea" class="notes-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <span class="modal-close">&times;</span>
+        <img id="modalImage" src="" alt="Full size image">
+    </div>
+
+    <!-- Login Overlay -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-box">
+            <h2>🔐 Teacher Login</h2>
+            <p style="color: #666; margin-bottom: 20px;">Enter teacher password to continue</p>
+            <input type="password" id="teacherPassword" placeholder="Enter Password" onkeypress="if(event.key==='Enter') teacherLogin()">
+            <button class="btn" onclick="teacherLogin()">
+                <span style="position: relative; z-index: 1;">Login</span>
+            </button>
+            <button class="btn" style="margin-top: 10px; background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);" onclick="hideLogin()">
+                <span style="position: relative; z-index: 1;">Cancel</span>
+            </button>
+            <p style="color: #999; font-size: 12px; margin-top: 20px;">💡 Default password: <strong>teacher123</strong></p>
+        </div>
+    </div>
+
+    <!-- Add jsPDF library for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        // LocalStorage persistence - saves data permanently
+        let notes = JSON.parse(localStorage.getItem('studyshare_notes')) || [];
+        let selectedFiles = [];
+        let isTeacherLoggedIn = sessionStorage.getItem('teacher_logged_in') === 'true';
+        
+        // Teacher password (you can change this)
+        const TEACHER_PASSWORD = 'teacher123';
+        
+        // Save to localStorage whenever notes change
+        function saveToStorage() {
+            localStorage.setItem('studyshare_notes', JSON.stringify(notes));
+        }
+
+        function showLogin() {
+            document.getElementById('loginOverlay').classList.add('active');
+            document.getElementById('teacherPassword').value = '';
+            document.getElementById('teacherPassword').focus();
+        }
+
+        function hideLogin() {
+            document.getElementById('loginOverlay').classList.remove('active');
+        }
+
+        function teacherLogin() {
+            const password = document.getElementById('teacherPassword').value;
+            
+            if (password === TEACHER_PASSWORD) {
+                isTeacherLoggedIn = true;
+                sessionStorage.setItem('teacher_logged_in', 'true');
+                hideLogin();
+                updateTeacherView();
+                alert('✅ Login successful! Welcome Teacher!');
+            } else {
+                alert('❌ Incorrect password! Try again.');
+                document.getElementById('teacherPassword').value = '';
+                document.getElementById('teacherPassword').focus();
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                isTeacherLoggedIn = false;
+                sessionStorage.removeItem('teacher_logged_in');
+                updateTeacherView();
+                alert('✅ Logged out successfully!');
+            }
+        }
+
+        function updateTeacherView() {
+            if (isTeacherLoggedIn) {
+                document.getElementById('teacherContent').style.display = 'block';
+                document.getElementById('teacherLocked').style.display = 'none';
+            } else {
+                document.getElementById('teacherContent').style.display = 'none';
+                document.getElementById('teacherLocked').style.display = 'block';
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab).classList.add('active');
+
+            if (tab === 'teacher') {
+                updateTeacherView();
+            }
+
+            if (tab === 'student') {
+                displayNotes();
+            }
+        }
+
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            handleFiles(e.target.files);
+        });
+
+        const uploadArea = document.getElementById('uploadArea');
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.transform = 'scale(1.02)';
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.transform = '';
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.transform = '';
+            handleFiles(e.dataTransfer.files);
+        });
+
+        function handleFiles(files) {
+            const validFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
+            
+            if (validFiles.length === 0) {
+                showAlert('teacherAlert', '⚠️ Please select valid image files (JPG, PNG)', 'error');
+                return;
+            }
+
+            if (validFiles.length > 10) {
+                showAlert('teacherAlert', '⚠️ Maximum 10 images allowed at once', 'error');
+                return;
+            }
+
+            selectedFiles = validFiles;
+            showPreview();
+        }
+
+        function showPreview() {
+            const previewArea = document.getElementById('previewArea');
+            previewArea.innerHTML = '';
+
+            selectedFiles.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const div = document.createElement('div');
+                    div.className = 'preview-item';
+                    div.innerHTML = `
+                        <img src="${e.target.result}" alt="Preview ${index + 1}">
+                        <button class="remove" onclick="removeFile(${index})" title="Remove">×</button>
+                    `;
+                    previewArea.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            showPreview();
+        }
+
+        function uploadNotes() {
+            const classVal = document.getElementById('classSelect').value;
+            const subjectVal = document.getElementById('subjectSelect').value;
+            const topicVal = document.getElementById('topicInput').value;
+
+            if (!classVal || !subjectVal) {
+                showAlert('teacherAlert', '⚠️ Please select both class and subject', 'error');
+                return;
+            }
+
+            if (selectedFiles.length === 0) {
+                showAlert('teacherAlert', '⚠️ Please select at least one image', 'error');
+                return;
+            }
+
+            const images = [];
+            let processed = 0;
+
+            selectedFiles.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    images.push(e.target.result);
+                    processed++;
+
+                    if (processed === selectedFiles.length) {
+                        saveNote(classVal, subjectVal, topicVal, images);
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function saveNote(classVal, subjectVal, topicVal, images) {
+            const note = {
+                id: Date.now(),
+                class: classVal,
+                subject: subjectVal,
+                topic: topicVal || 'General Notes',
+                images: images,
+                date: new Date().toLocaleDateString('en-IN'),
+                time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+                timestamp: Date.now()
+            };
+
+            notes.unshift(note);
+            saveToStorage(); // Save to localStorage
+            updateStats();
+            
+            showAlert('teacherAlert', `✅ Successfully uploaded ${images.length} image(s) for ${subjectVal}!`, 'success');
+            
+            document.getElementById('classSelect').value = '';
+            document.getElementById('subjectSelect').value = '';
+            document.getElementById('topicInput').value = '';
+            document.getElementById('fileInput').value = '';
+            selectedFiles = [];
+            document.getElementById('previewArea').innerHTML = '';
+
+            setTimeout(() => {
+                document.getElementById('teacherAlert').innerHTML = '';
+            }, 4000);
+        }
+
+        function updateStats() {
+            const today = new Date().toLocaleDateString('en-IN');
+            const todayNotes = notes.filter(n => n.date === today);
+            const totalImagesCount = notes.reduce((sum, n) => sum + n.images.length, 0);
+
+            document.getElementById('totalNotes').textContent = notes.length;
+            document.getElementById('totalImages').textContent = totalImagesCount;
+            document.getElementById('todayUploads').textContent = todayNotes.length;
+        }
+
+        function displayNotes() {
+            filterNotes();
+        }
+
+        function filterNotes() {
+            const filterClass = document.getElementById('filterClass').value;
+            const filterSubject = document.getElementById('filterSubject').value;
+            const notesArea = document.getElementById('notesArea');
+
+            let filtered = notes;
+
+            if (filterClass) {
+                filtered = filtered.filter(n => n.class === filterClass);
+            }
+
+            if (filterSubject) {
+                filtered = filtered.filter(n => n.subject === filterSubject);
+            }
+
+            if (filtered.length === 0) {
+                notesArea.innerHTML = `
+                    <div class="empty-state">
+                        <span class="emoji">📭</span>
+                        <h3>No notes found</h3>
+                        <p>Teacher hasn't uploaded notes yet or try different filters</p>
+                    </div>
+                `;
+                return;
+            }
+
+            notesArea.innerHTML = filtered.map(note => `
+                <div class="note-card">
+                    <h3>${note.topic} <span class="badge">${note.images.length} images</span></h3>
+                    <div class="meta">
+                        <span class="meta-item">📚 ${note.class}</span>
+                        <span class="meta-item">📖 ${note.subject}</span>
+                        <span class="meta-item">📅 ${note.date} • ${note.time}</span>
+                    </div>
+                    <div class="note-images">
+                        ${note.images.map((img, idx) => `
+                            <img src="${img}" alt="${note.topic} - Image ${idx + 1}" onclick="openModal('${img}')" title="Click to view full size">
+                        `).join('')}
+                    </div>
+                    <button class="btn" style="margin-top: 20px;" onclick="downloadAsPDF(${note.id})">
+                        <span style="position: relative; z-index: 1;">📄 Download as PDF</span>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function openModal(src) {
+            document.getElementById('modalImage').src = src;
+            document.getElementById('imageModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').classList.remove('active');
+        }
+
+        function downloadAsPDF(noteId) {
+            const note = notes.find(n => n.id === noteId);
+            if (!note) return;
+
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF();
+            
+            let loadedImages = 0;
+            const totalImages = note.images.length;
+
+            // Beautiful title page
+            pdf.setFillColor(102, 126, 234);
+            pdf.rect(0, 0, 210, 60, 'F');
+            
+            pdf.setTextColor(255, 255, 255);
+            pdf.setFontSize(28);
+            pdf.text(note.subject, 105, 25, { align: 'center' });
+            
+            pdf.setFontSize(18);
+            pdf.text(note.topic, 105, 40, { align: 'center' });
+            
+            pdf.setFontSize(12);
+            pdf.text(`${note.class} | ${note.date}`, 105, 52, { align: 'center' });
+
+            // Process each image
+            note.images.forEach((imgSrc, index) => {
+                const img = new Image();
+                img.onload = function() {
+                    loadedImages++;
+                    
+                    if (index > 0 || index === 0) {
+                        pdf.addPage();
+                    }
+
+                    const pageWidth = pdf.internal.pageSize.getWidth();
+                    const pageHeight = pdf.internal.pageSize.getHeight();
+                    const margin = 10;
+                    
+                    let imgWidth = img.width;
+                    let imgHeight = img.height;
+                    const ratio = imgWidth / imgHeight;
+
+                    if (imgWidth > pageWidth - 2 * margin) {
+                        imgWidth = pageWidth - 2 * margin;
+                        imgHeight = imgWidth / ratio;
+                    }
+                    if (imgHeight > pageHeight - 2 * margin) {
+                        imgHeight = pageHeight - 2 * margin;
+                        imgWidth = imgHeight * ratio;
+                    }
+
+                    const x = (pageWidth - imgWidth) / 2;
+                    const y = (pageHeight - imgHeight) / 2;
+
+                    pdf.addImage(imgSrc, 'PNG', x, y, imgWidth, imgHeight);
+
+                    // Add page number
+                    pdf.setTextColor(150, 150, 150);
+                    pdf.setFontSize(10);
+                    pdf.text(`Page ${index + 1} of ${totalImages}`, 105, pageHeight - 10, { align: 'center' });
+
+                    if (loadedImages === totalImages) {
+                        const filename = `${note.subject}_${note.topic}_${note.date}`.replace(/[^a-z0-9]/gi, '_') + '.pdf';
+                        pdf.save(filename);
+                        
+                        // Show success message
+                        const btn = event.target;
+                        const originalText = btn.innerHTML;
+                        btn.innerHTML = '<span style="position: relative; z-index: 1;">✅ Downloaded!</span>';
+                        btn.style.background = 'linear-gradient(135deg, #28a745 0%, #20c997 100%)';
+                        
+                        setTimeout(() => {
+                            btn.innerHTML = originalText;
+                            btn.style.background = '';
+                        }, 2000);
+                    }
+                };
+                img.src = imgSrc;
+            });
+        }
+
+        function showAlert(elementId, message, type) {
+            const alertDiv = document.getElementById(elementId);
+            alertDiv.innerHTML = `<div class="alert ${type}">${message}</div>`;
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ Are you sure? This will delete ALL notes permanently!')) {
+                if (confirm('🚨 Last chance! This cannot be undone. Delete everything?')) {
+                    localStorage.removeItem('studyshare_notes');
+                    notes = [];
+                    updateStats();
+                    filterNotes();
+                    alert('✅ All data cleared successfully!');
+                }
+            }
+        }
+
+        window.addEventListener('load', () => {
+            updateStats();
+            updateTeacherView();
+            if (notes.length > 0) {
+                displayNotes();
+            }
+            console.log('📚 StudyShare Platform Ready!');
+            console.log(`💾 Loaded ${notes.length} notes from storage`);
+        });
+    </script>
+</body>
+</html>
